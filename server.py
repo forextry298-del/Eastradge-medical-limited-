@@ -247,16 +247,12 @@ def logout():
 
 @app.get("/account")
 def account_page():
-    if not launched():
-        return redirect("/")
     if not session.get("account_id"):
         return redirect("/")
     return send_file(os.path.join(ROOT, "account.html"))
 
 @app.get("/platform")
 def platform():
-    if not launched():
-        return redirect("/")
     if not session.get("account_id"):
         return redirect("/")
     path = os.path.join(ROOT, "index.html")
@@ -267,17 +263,12 @@ def platform():
 
 @app.get("/")
 def home():
-    # Before launch, everyone sees the gate. After launch, only logged-in users
-    # may access the existing platform.
-    if launched() and session.get("account_id"):
-        return send_file(os.path.join(ROOT, "index.html"))
-    return send_file(os.path.join(os.path.dirname(__file__), "gate.html"))
+    # Serve the existing platform authentication screen to every visitor.
+    return send_file(os.path.join(ROOT, "index.html"))
 
 @app.get("/<path:filename>")
 def platform_assets(filename):
-    # Allow existing platform assets only after launch and authenticated login.
-    if not launched() or not session.get("account_id"):
-        return redirect("/")
+    # Allow the login screen and authenticated platform to load local assets.
     full = os.path.abspath(os.path.join(ROOT, filename))
     if not full.startswith(ROOT + os.sep) or not os.path.isfile(full):
         return "Not found", 404
