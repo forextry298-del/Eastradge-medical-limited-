@@ -1440,7 +1440,10 @@
         }
       } catch (e) {}
 
+      const authScreen = document.getElementById('authScreen');
+      const mainApp = document.getElementById('mainApp');
 
+      // Visitors who are not logged in should remain on the login screen.
       try {
         const response = await fetch('/api/platform-account', {
           method: 'GET',
@@ -1449,20 +1452,27 @@
         });
 
         if (!response.ok) {
-          window.location.replace('/');
+          if (authScreen) authScreen.classList.remove('hidden');
+          if (mainApp) mainApp.classList.add('hidden');
           return;
         }
 
         const result = await response.json();
-        if (!result.account) throw new Error('Server account missing');
+        if (!result.account) {
+          if (authScreen) authScreen.classList.remove('hidden');
+          if (mainApp) mainApp.classList.add('hidden');
+          return;
+        }
 
         currentAccount = normalizeAccountSchema(result.account);
         await initBackgroundFirebase();
         enterMainApp();
+
       } catch (error) {
         console.error('Could not load server account:', error);
-        window.location.replace('/');
-        return;
+        currentAccount = null;
+        if (authScreen) authScreen.classList.remove('hidden');
+        if (mainApp) mainApp.classList.add('hidden');
       }
     }
 
